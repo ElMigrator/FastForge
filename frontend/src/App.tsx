@@ -158,7 +158,9 @@ function App() {
             <div className="mt-16 grid gap-12 md:grid-cols-3 md:gap-10">
               {STEPS.map((s) => (
                 <div key={s.n} className="border-t border-steel pt-5">
-                  <div className="anno text-signal">{s.n}</div>
+                  {/* Deliberately not signal: the accent is spent on the CTA
+                      and the decision point. Line on ink is 9.46:1. */}
+                  <div className="anno text-line">{s.n}</div>
                   <h3 className="mt-4 font-mono text-lead font-bold tracking-[-0.01em]">
                     {s.title}
                   </h3>
