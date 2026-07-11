@@ -1,0 +1,433 @@
+@import "tailwindcss";
+
+/* Self-hosted faces (no CDN): mono for technical display, grotesque for body. */
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/700.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+
+@theme {
+  /* Drafting palette. Exact values — do not substitute near-neighbours.
+     Contrast, measured (WCAG 2.1):
+       ink/paper    15.41:1  body text OK
+       steel/paper   6.51:1  body text OK
+       ink/signal    5.43:1  body text OK  <- signal is a FILL, ink sits on top
+       signal/ink    5.43:1  body text OK
+       signal/paper  2.84:1  FAILS -- never set text in signal on paper
+       line/paper    1.61:1  decorative hairline only, never text or an essential border */
+  --color-ink: #1a1d1f;
+  --color-paper: #f6f4ef;
+  --color-steel: #4b5a61;
+  --color-signal: #ff5a1f;
+  --color-line: #c9c2b4;
+
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", monospace;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+
+  /* Fixed type scale: 14 / 16 / 20 / 28 / 44 / 72. No ad hoc sizes. */
+  --text-note: 0.875rem;
+  --text-note--line-height: 1.4;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-lead: 1.25rem;
+  --text-lead--line-height: 1.5;
+  --text-title: 1.75rem;
+  --text-title--line-height: 1.25;
+  --text-head: 2.75rem;
+  --text-head--line-height: 1.1;
+  --text-display: 4.5rem;
+  --text-display--line-height: 1.02;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Replace the default focus ring rather than suppressing it.
+     The ring is ink, not signal: signal on paper is only 2.84:1, which fails
+     the 3:1 minimum for focus indicators (WCAG 2.4.11) — and it would vanish
+     entirely against the signal-filled CTA. Ink reads on both grounds
+     (15.41:1 on paper, 5.43:1 against the signal fill). */
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+    border-radius: 1px;
+  }
+
+  /* On the dark ground, invert: signal on ink is 5.43:1. */
+  .bg-ink :focus-visible {
+    outline-color: var(--color-signal);
+  }
+
+  ::selection {
+    background: var(--color-signal);
+    color: var(--color-paper);
+  }
+}
+
+@layer components {
+  /* ---- Drafting furniture --------------------------------------------- */
+
+  /* Crop marks at a sheet's corners. Inset so they read as deliberate
+     registration marks rather than colliding with the section rules. */
+  .sheet {
+    position: relative;
+  }
+  .sheet::before,
+  .sheet::after {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    pointer-events: none;
+  }
+  .sheet::before {
+    top: 14px;
+    left: 14px;
+    border-top: 1px solid var(--color-line);
+    border-left: 1px solid var(--color-line);
+  }
+  .sheet::after {
+    bottom: 14px;
+    right: 14px;
+    border-bottom: 1px solid var(--color-line);
+    border-right: 1px solid var(--color-line);
+  }
+  /* On the dark ground the hairline would disappear; use steel instead. */
+  .sheet-dark::before {
+    border-top-color: var(--color-steel);
+    border-left-color: var(--color-steel);
+  }
+  .sheet-dark::after {
+    border-bottom-color: var(--color-steel);
+    border-right-color: var(--color-steel);
+  }
+
+  /* Coordinate-style annotation, e.g. §01 / FIG. A */
+  .anno {
+    font-family: var(--font-mono);
+    font-size: var(--text-note);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-steel);
+  }
+
+  /* ---- FIG. A — the build timeline ------------------------------------
+     Desktop: a horizontal dimension line. Milestones are placed along it by
+     --at (a percentage). Vertical geometry, top to bottom:
+        0px   label (when + what)
+       50px   extension line starts
+       72px   the dimension line
+       86px   decision badge, below the line so nothing collides
+     Mobile (<640px): the same drawing rotated 90°, --at unused. */
+
+  .fig {
+    margin: 0;
+  }
+
+  .fig-track {
+    position: relative;
+    min-height: 124px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  /* The dimension line itself, with arrow terminators at each end. */
+  .fig-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 72px;
+    height: 1px;
+    background: var(--color-steel);
+    transform-origin: left center;
+    animation: draw-line 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .fig-line::before,
+  .fig-line::after {
+    content: "";
+    position: absolute;
+    top: -3px;
+    border-top: 3.5px solid transparent;
+    border-bottom: 3.5px solid transparent;
+  }
+  .fig-line::before {
+    left: 0;
+    border-right: 7px solid var(--color-steel);
+  }
+  .fig-line::after {
+    right: 0;
+    border-left: 7px solid var(--color-steel);
+  }
+
+  .fig-mark {
+    position: absolute;
+    top: 0;
+    left: var(--at);
+    width: 150px;
+    margin-left: -75px;
+    text-align: center;
+    animation: rise 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(340ms + var(--i) * 170ms);
+  }
+  /* End marks pull inward so they never overhang the sheet. */
+  .fig-mark[data-edge="start"] {
+    margin-left: 0;
+    text-align: left;
+  }
+  .fig-mark[data-edge="end"] {
+    margin-left: -150px;
+    text-align: right;
+  }
+
+  /* Extension line dropping from the label down to the dimension line. */
+  .fig-stem {
+    position: absolute;
+    top: 50px;
+    left: 50%;
+    height: 22px;
+    width: 1px;
+    background: var(--color-steel);
+  }
+  .fig-mark[data-edge="start"] .fig-stem {
+    left: 0;
+  }
+  .fig-mark[data-edge="end"] .fig-stem {
+    left: auto;
+    right: 0;
+  }
+
+  .fig-when {
+    font-family: var(--font-mono);
+    font-size: var(--text-note);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--color-ink);
+  }
+  .fig-what {
+    font-size: var(--text-note);
+    color: var(--color-steel);
+    margin-top: 2px;
+  }
+
+  /* The one bold moment: the go/no-go decision point, sitting on the line. */
+  .fig-dot {
+    position: absolute;
+    top: 68px;
+    left: 50%;
+    width: 9px;
+    height: 9px;
+    margin-left: -4.5px;
+    background: var(--color-signal);
+    transform: rotate(45deg);
+    animation: pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-delay: calc(340ms + var(--i) * 170ms + 140ms);
+  }
+  .fig-mark[data-edge="end"] .fig-dot {
+    left: auto;
+    right: 0;
+    margin-left: 0;
+    margin-right: -4.5px;
+  }
+
+  .fig-badge {
+    position: absolute;
+    top: 86px;
+    right: 0;
+    padding: 3px 7px;
+    background: var(--color-signal);
+    color: var(--color-ink); /* 5.43:1 — the accessible way to use signal */
+    font-family: var(--font-mono);
+    font-size: var(--text-note);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    animation: rise 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(340ms + var(--i) * 170ms + 200ms);
+  }
+
+  /* Mobile: the same drawing rotated 90° — a vertical dimension line.
+     A real layout, not a squeezed desktop one. */
+  @media (max-width: 639px) {
+    .fig-track {
+      min-height: 0;
+      padding-left: 26px;
+    }
+    .fig-line {
+      left: 0;
+      right: auto;
+      top: 5px;
+      bottom: 5px;
+      width: 1px;
+      height: auto;
+      transform-origin: center top;
+      animation-name: draw-line-v;
+    }
+    .fig-line::before,
+    .fig-line::after {
+      top: auto;
+      left: -3px;
+      right: auto;
+      border-left: 3.5px solid transparent;
+      border-right: 3.5px solid transparent;
+      border-top: none;
+      border-bottom: none;
+    }
+    .fig-line::before {
+      top: 0;
+      border-bottom: 7px solid var(--color-steel);
+    }
+    .fig-line::after {
+      bottom: 0;
+      border-top: 7px solid var(--color-steel);
+    }
+
+    /* left: var(--at) is desktop-only geometry; neutralise it here. */
+    .fig-mark,
+    .fig-mark[data-edge="start"],
+    .fig-mark[data-edge="end"] {
+      position: relative;
+      top: auto;
+      left: auto;
+      width: auto;
+      margin: 0 0 26px;
+      text-align: left;
+    }
+    .fig-mark:last-child {
+      margin-bottom: 0;
+    }
+
+    .fig-stem,
+    .fig-mark[data-edge="start"] .fig-stem,
+    .fig-mark[data-edge="end"] .fig-stem {
+      top: 9px;
+      left: -26px;
+      right: auto;
+      width: 16px;
+      height: 1px;
+    }
+
+    .fig-dot,
+    .fig-mark[data-edge="end"] .fig-dot {
+      top: 5px;
+      left: -30px;
+      right: auto;
+      margin: 0;
+    }
+
+    .fig-badge {
+      position: static;
+      display: inline-block;
+      margin-top: 8px;
+    }
+  }
+
+  /* ---- Controls -------------------------------------------------------- */
+
+  .btn-signal {
+    background: var(--color-signal);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    transition: transform 120ms ease, box-shadow 120ms ease;
+  }
+  .btn-signal:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--color-ink);
+  }
+  .btn-signal:active:not(:disabled) {
+    transform: translate(0, 0);
+    box-shadow: none;
+  }
+  .btn-signal:disabled {
+    background: var(--color-line);
+    color: var(--color-steel);
+    cursor: not-allowed;
+  }
+
+  .field {
+    width: 100%;
+    background: transparent;
+    border: 1px solid var(--color-steel); /* 6.51:1 — essential border, so not --line */
+    padding: 12px 14px;
+    font-size: var(--text-body);
+    color: var(--color-ink);
+    transition: border-color 120ms ease;
+  }
+  .field::placeholder {
+    color: var(--color-steel); /* full steel = 6.51:1; dimming it would drop below AA */
+    opacity: 1;
+  }
+  .field:hover {
+    border-color: var(--color-ink);
+  }
+}
+
+@keyframes draw-line {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes draw-line-v {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: rotate(45deg) scale(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(45deg) scale(1);
+  }
+}
+
+/* The entrance sequence is the only motion on the page. Honour the opt-out. */
+@media (prefers-reduced-motion: reduce) {
+  .fig-line,
+  .fig-mark,
+  .fig-badge,
+  .fig-dot {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+  .fig-dot {
+    transform: rotate(45deg);
+  }
+  .btn-signal {
+    transition: none;
+  }
+  .btn-signal:hover:not(:disabled) {
+    transform: none;
+  }
+}
