@@ -22,6 +22,10 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
+    # Tagged :dev so it cannot collide with the production image — both files
+    # define a service named "backend" in the same project, and without an
+    # explicit tag the last build to run silently wins.
+    image: fastforge-backend:dev
     env_file:
       - .env
     environment:
@@ -45,6 +49,9 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile.dev
+    # :dev is the Vite dev server; :prod is nginx. Same service name, so tag
+    # them apart or `up` will happily run whichever was built last.
+    image: fastforge-frontend:dev
     env_file:
       - .env
     ports:

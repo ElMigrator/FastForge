@@ -22,6 +22,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
+    image: fastforge-backend:prod
     env_file:
       - .env
     environment:
@@ -45,6 +46,8 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+    # nginx build. Tagged apart from the :dev Vite image — see compose.dev.yml.
+    image: fastforge-frontend:prod
     env_file:
       - .env
     ports:

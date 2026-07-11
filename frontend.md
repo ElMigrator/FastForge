@@ -1,52 +1,55 @@
-# Follow-up prompt for Claude Code — elevate the frontend
+# Follow-up prompt for Claude Code — interactive timeline, FAQ, Professionals page
 
-The current site works but looks like a generic startup template. Rebuild the visual design with a specific, deliberate direction — not a "modern SaaS landing page" default. Follow this design system exactly rather than improvising a different one.
+Three additions to the existing Fastforge site. Keep the established design tokens (ink/paper/steel/signal/line palette, mono display + grotesque body, blueprint/technical-drawing motif) consistent across all new pages — don't introduce a different visual language for the new pages.
 
-## Concept
+## 1. Interactive timeline stage pop-ups
 
-Fastforge's whole pitch is: we build the real, working thing fast, so you know if it works before you bet the farm. The visual language should come from the world of engineering drafts and fabrication, not generic "startup gradient" design — think technical drawings, machine shop markings, blueprint annotation, not sci-fi/neon "AI product" clichés.
+The hero/how-it-works timeline (Day 0 → Week 4 ruler component) needs each stage marker to be clickable:
 
-## Design tokens
+- Each tick/stage on the timeline is a real interactive element (button or equivalent, not a div with an onClick — must be keyboard-reachable and screen-reader announced as a button).
+- Clicking (or pressing Enter/Space when focused) opens a popup/tooltip-style panel anchored near that stage, containing a short explanation of what happens at that stage.
+- Content per stage (write real copy, adjust stage count/timing to match whatever timeline currently exists, this is the substance not exact wording):
+  - **Day 0 — Scoping call**: We sit down with you, figure out the one thing that needs proving, and agree what "working" looks like before any code gets written.
+  - **Week 1 — Build starts**: We start building the real thing — not a slide deck, not a mockup. If it's a data pipeline, it moves real data. If it's an AI agent, it makes real decisions.
+  - **Week 2-3 — Working build**: You get a working version to actually use, not a demo video. Feedback goes straight back into the build.
+  - **Week 4 — Decision point**: You have a working proof-of-concept and a clear yes/no on feasibility. If it's a yes, your own engineers take it from here.
+- Only one popup open at a time — opening a new one closes the previous.
+- Clicking outside the popup, or pressing Escape, closes it.
+- On mobile, this should not rely on hover at all — tap to open, tap elsewhere or an explicit close button to dismiss.
+- Popup styling should extend the blueprint motif (e.g. styled like a callout/annotation leader-line pointing to the stage it belongs to, hairline border, `§` or `FIG.`-style label if that fits how the rest of the site uses those marks) — not a generic rounded card with a drop shadow.
 
-**Color** (use these exact hex values, don't substitute a "similar" palette):
-- `--ink: #1A1D1F` — near-black, primary text and backgrounds in dark sections
-- `--paper: #F6F4EF` — warm off-white, NOT the common AI-cliché cream (#F4F1EA) — keep this slightly cooler/greyer
-- `--steel: #4B5A61` — muted blue-grey, secondary text and borders
-- `--signal: #FF5A1F` — the one accent color, a hot safety-orange (like a machine-shop hazard marking, not a soft terracotta and not a neon accent). Use sparingly: one CTA, one underline, one highlight per screen.
-- `--line: #C9C2B4` — hairline rule color for the blueprint-style grid/annotations
+## 2. FAQ page
 
-**Typography:**
-- Display face: a monospace or semi-mono technical face (e.g. "JetBrains Mono," "IBM Plex Mono," or "Space Mono") for headlines — reinforces "engineering," not decoration. Used at large size with tight tracking.
-- Body face: a clean grotesque sans (e.g. "Inter" or "IBM Plex Sans") for readability — don't set body copy in mono, it hurts legibility at length.
-- Set a real type scale (e.g. 14/16/20/28/44/72px) and use it consistently — no ad hoc font sizes.
+New route: `/faq`. Same nav-accessible as other pages. Use an accordion pattern (question rows that expand on click, one or multiple open at once — multiple-open is fine, don't force accordion-exclusivity that isn't asked for). Keyboard-operable, visible focus states.
 
-**Layout:**
-- Groun​d the page in a visible technical-drawing motif: thin hairline rules (`--line`) marking section boundaries, small corner tick-marks or crop-marks at section edges, coordinate-style labels (e.g. small mono-set annotations like `§01`, `FIG. A`) used only where they carry real meaning — don't force numbering onto content that isn't sequential.
-- Generous whitespace between sections; don't cram.
+Write real FAQ content (adjust/expand as fits, this is a starting set):
 
-**Signature element (the one memorable thing on this page):**
-Build a small interactive "build timeline" component in the hero or "how it works" section — a horizontal ruler/timeline (styled like a technical drawing's dimension line, with tick marks) showing the actual claim: Day 0 → Week 4, with the PoC decision point marked. This is the one place to spend visual boldness. Keep everything else quiet and disciplined around it.
+- **How is this different from hiring a normal software agency?** A normal agency quotes a project and a timeline measured in months. We commit to one thing: proving whether your idea works, in about a month, with a real working build — not a proposal.
+- **What happens after the four weeks?** You get the working proof-of-concept and everything behind it. If it's a go, your own team (or another vendor) takes it forward — we're not trying to lock you into a long contract.
+- **What if the answer is "no, this doesn't work"?** That's a real outcome, not a failure. Finding out in a month, before a bigger commitment, is the entire value.
+- **Do you only work with certain industries?** No — the approach is industry-agnostic; what matters is whether there's one specific, testable question about feasibility.
+- **What do you need from us to start?** A clear problem statement and access to whoever can answer questions fast — the biggest risk to the timeline is slow feedback loops, not the build itself.
+- **Who actually builds it?** [Adjust to reality] — named engineers, not a black-box team; see the Professionals page.
 
-## Motion
+## 3. Professionals page
 
-- One deliberate entrance sequence on page load for the hero (e.g. the timeline "drawing itself" in, ruler ticks appearing left to right) — not scattered fade-ins on every element.
-- Subtle hover states on the CTA and nav only. No parallax, no scroll-jacking, no decorative floating shapes.
-- Respect `prefers-reduced-motion` — disable the entrance animation for users who have it set.
+New route: `/professionals` (or `/team`, pick one and keep nav wording consistent with the route). Two profiles, same visual card/module style, consistent with the rest of the design system (not a generic "team grid with circular headshots" — treat these as more like technical spec sheets/dossiers than social-media-style bios, in keeping with the blueprint aesthetic).
 
-## Copy direction
+**Cem Kalender**
+Role: Founder / Engineer.
+Bio content to include (write in the site's established voice — direct, no fluff):
+- DevOps engineer background in financial institutions — comfortable with the compliance, reliability, and security bar that regulated environments demand, which is a different discipline from typical startup speed.
+- Consultancy experience — has sat on the client side of exactly the "six-month, expensive, uncertain outcome" problem this company exists to fix.
+- AI engineer — hands-on building with modern AI tooling and agentic systems, not just prompting a chatbot.
+- Tie these three together explicitly: the combination is what makes a fast, working prototype possible without cutting corners on reliability.
 
-Write real copy grounded in the positioning below, not filler:
-- Headline should state the actual claim (weeks not months, working PoC not a deck) rather than a vague "innovate faster" tagline.
-- Section on "how it works" should describe 2–3 real steps in plain, active language (what the client does, what Fastforge does) — no jargon like "leverage synergies."
-- Button labels are literal actions ("Start a scoping call," not "Get started" or "Learn more").
-- Error/empty/success states on the contact form should be written in the interface's voice — direct, no apology, tells the person what happened and what to do next.
+**Ganesh Manniesing**
+Role: Sales Executive / point of contact for new engagements.
+Bio content: write a short, professional pitch — direct and credible, not over-the-top marketing language. Cover: he's the first point of contact for scoping a project, understanding what a prospective client actually needs proven, and getting a scoping call on the calendar. Keep it two to three sentences, plain language, no superlative-stacking ("world-class," "unparalleled," etc. — the site's whole voice rejects that kind of language, so his bio shouldn't either).
+Include a visible contact method (email placeholder, e.g. `ganesh@fastforge.[tld]`, or a "Book a scoping call" CTA reusing the same button component as the homepage).
 
-## Accessibility and quality floor (non-negotiable, don't skip even though it's a prototype)
+## Consistency checks before finishing
 
-- Visible keyboard focus states on every interactive element (don't just suppress the default outline without replacing it).
-- Color contrast: verify `--signal` on `--paper` and `--ink` on `--paper` both pass WCAG AA for body text size.
-- Fully responsive down to a 375px-wide mobile viewport — the hero timeline component especially needs a mobile layout, not just a squeezed desktop version.
-
-## Process
-
-Before writing code: briefly restate the token system above in your own words to confirm you're not drifting back toward a generic template, then build. Take a screenshot of the result and self-critique it against this brief — specifically check you haven't reintroduced a cream-background/serif/terracotta look or a plain neon-on-black look, since those are the default failure modes here.
+- Nav updates to include FAQ and Professionals on all pages, not just new ones.
+- Confirm color contrast and keyboard focus states carry over to the new interactive popups and accordion (this was a stated requirement earlier — don't regress it).
+- Take a screenshot of the timeline pop-up open, the FAQ page, and the Professionals page, and self-check each against the established design tokens before calling this done.

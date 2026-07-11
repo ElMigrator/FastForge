@@ -138,6 +138,10 @@
     padding: 0;
     margin: 0;
   }
+  /* Reserve room for an open callout instead of letting it overlap §02. */
+  .fig-track.is-open {
+    min-height: 300px;
+  }
 
   /* The dimension line itself, with arrow terminators at each end. */
   .fig-line {
@@ -237,10 +241,109 @@
     margin-right: -4.5px;
   }
 
+  /* Each stage is a button. Reset the chrome, keep the label geometry. */
+  .fig-btn {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: inherit;
+    cursor: pointer;
+  }
+  .fig-btn .fig-when,
+  .fig-btn .fig-what {
+    display: block;
+  }
+  .fig-btn:hover .fig-when,
+  .fig-btn[aria-expanded="true"] .fig-when {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+  .fig-btn:hover .fig-what {
+    color: var(--color-ink);
+  }
+
+  /* The callout: an annotation on the drawing, not a floating card.
+     Hairline border, no shadow, no radius, with a leader line running back
+     up to the tick it belongs to. */
+  .fig-panel {
+    position: absolute;
+    top: 118px;
+    left: 50%;
+    width: 300px;
+    margin-left: -150px;
+    padding: 12px 14px 14px;
+    background: var(--color-paper);
+    border: 1px solid var(--color-steel);
+    text-align: left;
+    z-index: 2;
+  }
+  .fig-panel[hidden] {
+    display: none;
+  }
+  /* Leader line: from the dimension line down to the callout. */
+  .fig-panel::before {
+    content: "";
+    position: absolute;
+    top: -46px;
+    left: 150px;
+    width: 1px;
+    height: 46px;
+    background: var(--color-steel);
+  }
+  .fig-mark[data-edge="start"] .fig-panel {
+    left: 0;
+    margin-left: 0;
+  }
+  .fig-mark[data-edge="start"] .fig-panel::before {
+    left: 0;
+  }
+  .fig-mark[data-edge="end"] .fig-panel {
+    left: auto;
+    right: 0;
+    margin-left: 0;
+  }
+  .fig-mark[data-edge="end"] .fig-panel::before {
+    left: auto;
+    right: 0;
+  }
+
+  .fig-panel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .fig-panel-body {
+    font-size: var(--text-note);
+    line-height: 1.55;
+    color: var(--color-ink);
+  }
+  .fig-close {
+    flex: none;
+    margin: -6px -6px 0 0;
+    padding: 4px 8px;
+    border: 0;
+    background: none;
+    font-family: var(--font-mono);
+    font-size: var(--text-body);
+    line-height: 1;
+    color: var(--color-steel);
+    cursor: pointer;
+  }
+  .fig-close:hover {
+    color: var(--color-ink);
+  }
+
   .fig-badge {
     position: absolute;
     top: 86px;
-    right: 0;
+    /* Clear of the leader line, which runs down the right edge from the
+       decision diamond to the callout. */
+    right: 18px;
     padding: 3px 7px;
     background: var(--color-signal);
     color: var(--color-ink); /* 5.43:1 — the accessible way to use signal */
@@ -326,6 +429,22 @@
       position: static;
       display: inline-block;
       margin-top: 8px;
+      right: auto;
+    }
+
+    /* Callouts open inline beneath their stage — the vertical layout gives the
+       leader line nothing to point at, so it is dropped and the hairline
+       border and Fig. label carry the motif. */
+    .fig-track.is-open {
+      min-height: 0;
+    }
+    .fig-panel {
+      position: static;
+      width: auto;
+      margin: 10px 0 0;
+    }
+    .fig-panel::before {
+      display: none;
     }
   }
 
@@ -368,6 +487,97 @@
   }
   .field:hover {
     border-color: var(--color-ink);
+  }
+
+  /* ---- Accordion (FAQ) -------------------------------------------------
+     Ruled rows on the sheet. Multiple rows may be open at once. */
+
+  .acc {
+    border-top: 1px solid var(--color-line);
+  }
+  .acc-item {
+    border-bottom: 1px solid var(--color-line);
+  }
+  .acc-btn {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 20px;
+    width: 100%;
+    padding: 22px 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+  }
+  .acc-q {
+    font-family: var(--font-mono);
+    font-size: var(--text-body);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--color-ink);
+  }
+  .acc-btn:hover .acc-q,
+  .acc-btn[aria-expanded="true"] .acc-q {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+  /* Mono +/− rather than a chevron, to stay in the drafting register. */
+  .acc-sign {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: var(--text-lead);
+    line-height: 1;
+    color: var(--color-steel);
+  }
+  .acc-panel {
+    max-width: 62ch;
+    padding-bottom: 24px;
+    font-size: var(--text-body);
+    color: var(--color-steel);
+  }
+  .acc-panel[hidden] {
+    display: none;
+  }
+
+  /* ---- Dossier (Professionals) ----------------------------------------
+     A spec sheet, not a bio card: no headshot, no radius, no shadow. */
+
+  .dossier {
+    border: 1px solid var(--color-line);
+  }
+  .dossier-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--color-line);
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .dossier-body {
+    padding: 4px 20px 20px;
+  }
+  .spec-row {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 8px 20px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .spec-row:last-child {
+    border-bottom: 0;
+  }
+  .spec-val {
+    font-size: var(--text-body);
+    color: var(--color-steel);
+  }
+  @media (max-width: 639px) {
+    .spec-row {
+      grid-template-columns: 1fr;
+    }
   }
 }
 
